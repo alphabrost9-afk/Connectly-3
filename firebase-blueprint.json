@@ -1,0 +1,188 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public-discoverable chat profile without PII (email isolated in private subcollection).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID matching document ID." },
+        "fullName": { "type": "string", "description": "User real display name (1..60 chars)." },
+        "username": { "type": "string", "description": "Unique lowercase handle without @ (3..24 chars)." },
+        "usernameLower": { "type": "string", "description": "Lowercase handle for search." },
+        "nameLower": { "type": "string", "description": "Lowercase full name for search." },
+        "bio": { "type": "string", "description": "Short profile bio (0..180 chars)." },
+        "avatarData": { "type": "string", "description": "Optional compressed JPEG Base64 avatar data (<= 180000 chars)." },
+        "avatarUrl": { "type": "string", "description": "Optional HTTPS avatar URL (<= 500 chars)." },
+        "online": { "type": "boolean", "description": "Whether user is currently online." },
+        "blocked": { "type": "boolean", "description": "Admin-controlled block status." },
+        "role": { "type": "string", "enum": ["user", "admin"], "description": "RBAC role managed via admin/rules." },
+        "lastActiveAt": { "type": "string", "format": "date-time", "description": "Server timestamp of last activity." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Immutable account creation server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of last profile update." }
+      },
+      "required": ["uid", "fullName", "username", "usernameLower", "nameLower", "bio", "avatarData", "avatarUrl", "online", "blocked", "role", "lastActiveAt", "createdAt", "updatedAt"]
+    },
+    "PrivateAccount": {
+      "title": "PrivateAccount",
+      "description": "PII-isolated private user metadata (owner or admin only).",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "description": "User email address from Firebase Auth." },
+        "notificationsEnabled": { "type": "boolean", "description": "Local notification preference." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of last update." }
+      },
+      "required": ["email", "notificationsEnabled", "createdAt", "updatedAt"]
+    },
+    "UsernameReservation": {
+      "title": "UsernameReservation",
+      "description": "Atomic unique handle reservation keyed by lowercase username.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "username": { "type": "string", "description": "Reserved lowercase username." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of reservation." }
+      },
+      "required": ["uid", "username", "createdAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Authoritative RBAC record marking authorized admin UIDs.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Admin Firebase Auth UID." },
+        "role": { "type": "string", "enum": ["admin"], "description": "Always admin." },
+        "label": { "type": "string", "description": "Transparent label shown to users." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["uid", "role", "label", "createdAt"]
+    },
+    "FriendRequest": {
+      "title": "FriendRequest",
+      "description": "Friend or admin-initiated chat request.",
+      "type": "object",
+      "properties": {
+        "fromUid": { "type": "string" },
+        "toUid": { "type": "string" },
+        "fromName": { "type": "string" },
+        "fromUsername": { "type": "string" },
+        "fromAvatarData": { "type": "string" },
+        "fromAvatarUrl": { "type": "string" },
+        "toName": { "type": "string" },
+        "toUsername": { "type": "string" },
+        "toAvatarData": { "type": "string" },
+        "toAvatarUrl": { "type": "string" },
+        "participants": { "type": "array", "description": "Exact two UIDs [fromUid, toUid]." },
+        "status": { "type": "string", "enum": ["pending", "accepted", "rejected"] },
+        "adminOrigin": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fromUid", "toUid", "fromName", "fromUsername", "fromAvatarData", "fromAvatarUrl", "toName", "toUsername", "toAvatarData", "toAvatarUrl", "participants", "status", "adminOrigin", "createdAt", "updatedAt"]
+    },
+    "ChatConversation": {
+      "title": "ChatConversation",
+      "description": "Private 1-on-1 conversation strictly accessible to its two participants.",
+      "type": "object",
+      "properties": {
+        "participantIds": { "type": "array", "description": "Exact two UIDs [userAUid, userBUid]." },
+        "userAUid": { "type": "string" },
+        "userAName": { "type": "string" },
+        "userAUsername": { "type": "string" },
+        "userAAvatarData": { "type": "string" },
+        "userAAvatarUrl": { "type": "string" },
+        "userARole": { "type": "string", "enum": ["user", "admin"] },
+        "userATyping": { "type": "boolean" },
+        "userBUid": { "type": "string" },
+        "userBName": { "type": "string" },
+        "userBUsername": { "type": "string" },
+        "userBAvatarData": { "type": "string" },
+        "userBAvatarUrl": { "type": "string" },
+        "userBRole": { "type": "string", "enum": ["user", "admin"] },
+        "userBTyping": { "type": "boolean" },
+        "adminChat": { "type": "boolean" },
+        "lastMessageText": { "type": "string" },
+        "lastMessageType": { "type": "string", "enum": ["none", "text", "image", "voice"] },
+        "lastMessageSenderId": { "type": "string" },
+        "lastMessageStatus": { "type": "string", "enum": ["none", "sent", "delivered", "seen"] },
+        "lastMessageAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["participantIds", "userAUid", "userAName", "userAUsername", "userAAvatarData", "userAAvatarUrl", "userARole", "userATyping", "userBUid", "userBName", "userBUsername", "userBAvatarData", "userBAvatarUrl", "userBRole", "userBTyping", "adminChat", "lastMessageText", "lastMessageType", "lastMessageSenderId", "lastMessageStatus", "lastMessageAt", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Message inside a private chat with denormalized participantIds.",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "senderRole": { "type": "string", "enum": ["user", "admin"] },
+        "receiverId": { "type": "string" },
+        "participantIds": { "type": "array" },
+        "type": { "type": "string", "enum": ["text", "image", "voice"] },
+        "text": { "type": "string" },
+        "mediaData": { "type": "string" },
+        "mediaDurationSec": { "type": "integer" },
+        "status": { "type": "string", "enum": ["sent", "delivered", "seen"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "deliveredAt": { "type": "string", "format": "date-time" },
+        "seenAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderId", "senderName", "senderRole", "receiverId", "participantIds", "type", "text", "mediaData", "mediaDurationSec", "status", "createdAt"]
+    },
+    "AppNotification": {
+      "title": "AppNotification",
+      "description": "In-app notification feed item scoped to recipientId.",
+      "type": "object",
+      "properties": {
+        "recipientId": { "type": "string" },
+        "senderId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "senderRole": { "type": "string", "enum": ["user", "admin"] },
+        "type": { "type": "string", "enum": ["friend_request", "request_accepted", "message", "admin_message"] },
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "targetId": { "type": "string" },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipientId", "senderId", "senderName", "senderRole", "type", "title", "body", "targetId", "read", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Discoverable user profiles with presence, bio, handle, and role."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/PrivateAccount" },
+      "description": "Owner/admin-only private account data containing email."
+    },
+    "/usernames/{username}": {
+      "schema": { "$ref": "#/entities/UsernameReservation" },
+      "description": "Unique lowercase username reservation index."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Authorized admin UID registry."
+    },
+    "/friend_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/FriendRequest" },
+      "description": "Incoming and outgoing friend/chat requests."
+    },
+    "/chats/{chatId}": {
+      "schema": { "$ref": "#/entities/ChatConversation" },
+      "description": "Private 1-on-1 conversations accessible strictly to participants."
+    },
+    "/chats/{chatId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Private chat messages with denormalized participantIds."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/AppNotification" },
+      "description": "Recipient-scoped in-app notifications."
+    }
+  }
+}

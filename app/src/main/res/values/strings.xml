@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">Connectly</string>
+    <string name="tagline">Private, instant conversations</string>
+    <string name="sign_in_google">Continue with Google</string>
+    <string name="nav_chats">Chats</string>
+    <string name="nav_people">People</string>
+    <string name="nav_alerts">Alerts</string>
+    <string name="nav_profile">Profile</string>
+    <string name="nav_admin">Admin</string>
+    <string name="admin_badge_label">Official Admin</string>
+    <string name="notification_channel_name">Connectly Messages</string>
+    <string name="notification_channel_desc">Alerts for new messages, friend requests, and admin updates</string>
+</resources>

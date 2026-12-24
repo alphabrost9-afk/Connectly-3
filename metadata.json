@@ -1,0 +1,6 @@
+{
+  "name": "Connectly",
+  "description": "Real-time messaging app with unique usernames, friend requests, media and voice chat, online presence, and a role-based Admin Dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
