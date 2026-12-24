@@ -71,7 +71,8 @@ fun AuthScreen(onAuthSuccess: () -> Unit) {
     val scope = rememberCoroutineScope()
     val credentialManager = remember(context) { CredentialManager.create(context) }
 
-    var isLoading by remember { mutableStateOf(false) }
+    var activeAuthAction by remember { mutableStateOf<String?>(null) }
+    val isLoading = activeAuthAction != null
     var errorMessage by remember { mutableStateOf<String?>(null) }
     var autoSignInJob by remember { mutableStateOf<Job?>(null) }
 
@@ -201,30 +202,32 @@ fun AuthScreen(onAuthSuccess: () -> Unit) {
 
                 Spacer(modifier = Modifier.height(4.dp))
 
+                val launchGoogleAuth: (String) -> Unit = { actionKey ->
+                    autoSignInJob?.cancel()
+                    autoSignInJob = null
+                    errorMessage = null
+                    activeAuthAction = actionKey
+                    onGoogleSignInClicked(
+                        context = context,
+                        credentialManager = credentialManager,
+                        scope = scope,
+                        onAuthSuccess = {
+                            activeAuthAction = null
+                            onAuthSuccess()
+                        },
+                        onAuthError = { msg ->
+                            activeAuthAction = null
+                            errorMessage = msg
+                        },
+                        onAuthCancelled = { hint ->
+                            activeAuthAction = null
+                            errorMessage = hint
+                        }
+                    )
+                }
+
                 Button(
-                    onClick = {
-                        autoSignInJob?.cancel()
-                        autoSignInJob = null
-                        errorMessage = null
-                        isLoading = true
-                        onGoogleSignInClicked(
-                            context = context,
-                            credentialManager = credentialManager,
-                            scope = scope,
-                            onAuthSuccess = {
-                                isLoading = false
-                                onAuthSuccess()
-                            },
-                            onAuthError = { msg ->
-                                isLoading = false
-                                errorMessage = msg
-                            },
-                            onAuthCancelled = { hint ->
-                                isLoading = false
-                                errorMessage = hint
-                            }
-                        )
-                    },
+                    onClick = { launchGoogleAuth("signin") },
                     enabled = !isLoading,
                     shape = RoundedCornerShape(18.dp),
                     colors = ButtonDefaults.buttonColors(
@@ -234,14 +237,14 @@ fun AuthScreen(onAuthSuccess: () -> Unit) {
                     ),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(56.dp)
+                        .height(54.dp)
                         .testTag("google_sign_in_button")
                         .clip(RoundedCornerShape(18.dp))
                         .background(
                             Brush.horizontalGradient(listOf(IndigoPrimary, VioletAccent, MintSecondary))
                         )
                 ) {
-                    if (isLoading) {
+                    if (activeAuthAction == "signin") {
                         CircularProgressIndicator(
                             color = Color.White,
                             strokeWidth = 2.dp,
@@ -255,15 +258,52 @@ fun AuthScreen(onAuthSuccess: () -> Unit) {
                         )
                         Spacer(modifier = Modifier.width(10.dp))
                         Text(
-                            text = "Sign In / Log In with Google",
+                            text = "Sign In with Google",
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.Bold
                         )
                     }
                 }
 
+                androidx.compose.material3.OutlinedButton(
+                    onClick = { launchGoogleAuth("login") },
+                    enabled = !isLoading,
+                    shape = RoundedCornerShape(18.dp),
+                    border = androidx.compose.foundation.BorderStroke(1.2.dp, MintSecondary.copy(alpha = 0.7f)),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        containerColor = ObsidianSurface.copy(alpha = 0.85f),
+                        contentColor = TextPrimary
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(54.dp)
+                        .testTag("google_login_button")
+                ) {
+                    if (activeAuthAction == "login") {
+                        CircularProgressIndicator(
+                            color = MintSecondary,
+                            strokeWidth = 2.dp,
+                            modifier = Modifier.size(22.dp)
+                        )
+                    } else {
+                        Icon(
+                            imageVector = Icons.Filled.Lock,
+                            contentDescription = null,
+                            tint = MintSecondary,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Text(
+                            text = "Log In with Google",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold,
+                            color = TextPrimary
+                        )
+                    }
+                }
+
                 Text(
-                    text = "Works for both new Sign Up & existing Log In.\nEmail/Password login is not enabled on this backend yet.",
+                    text = "New account: tap Sign In • Existing account: tap Log In",
                     style = MaterialTheme.typography.labelSmall,
                     color = TextSecondary.copy(alpha = 0.7f),
                     textAlign = TextAlign.Center

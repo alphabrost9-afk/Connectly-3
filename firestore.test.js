@@ -308,6 +308,40 @@ test("Friend requests: sender creates pending, recipient accepts, sender cannot 
       updatedAt: nowPast(1000),
     })
   );
+
+  // Rejected request can be re-sent as pending by original sender
+  const reqId2 = `${CAROL_UID}_${BOB_UID}`;
+  await assertSucceeds(
+    carolDb.collection("friend_requests").doc(reqId2).set({
+      fromUid: CAROL_UID,
+      toUid: BOB_UID,
+      fromName: "Carol Lee",
+      fromUsername: "carol_lee",
+      fromAvatarData: "",
+      fromAvatarUrl: "",
+      toName: "Bob Smith",
+      toUsername: "bob_smith",
+      toAvatarData: "",
+      toAvatarUrl: "",
+      participants: [CAROL_UID, BOB_UID],
+      status: "pending",
+      adminOrigin: false,
+      createdAt: ts,
+      updatedAt: ts,
+    })
+  );
+  await assertSucceeds(
+    bobDb.collection("friend_requests").doc(reqId2).update({
+      status: "rejected",
+      updatedAt: nowPast(800),
+    })
+  );
+  await assertSucceeds(
+    carolDb.collection("friend_requests").doc(reqId2).update({
+      status: "pending",
+      updatedAt: nowPast(500),
+    })
+  );
 });
 
 test("Private chats and messages are strictly participant-only (even third-party admin blocked)", async () => {

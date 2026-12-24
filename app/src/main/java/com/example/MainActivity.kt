@@ -109,7 +109,7 @@ private fun AuthenticatedConnectlyApp(
         factory = viewModelFactory {
             initializer {
                 val app = checkNotNull(this[APPLICATION_KEY])
-                val db = FirebaseFirestore.getInstance()
+                val db = FirebaseFirestore.getInstance(app.getString(R.string.firestore_database_id))
                 SessionViewModel(ConnectlyRepository(db), currentUserId, userEmail)
             }
         }
@@ -119,7 +119,7 @@ private fun AuthenticatedConnectlyApp(
         factory = viewModelFactory {
             initializer {
                 val app = checkNotNull(this[APPLICATION_KEY])
-                val db = FirebaseFirestore.getInstance()
+                val db = FirebaseFirestore.getInstance(app.getString(R.string.firestore_database_id))
                 ChatViewModel(ConnectlyRepository(db), currentUserId)
             }
         }
@@ -129,7 +129,7 @@ private fun AuthenticatedConnectlyApp(
         factory = viewModelFactory {
             initializer {
                 val app = checkNotNull(this[APPLICATION_KEY])
-                val db = FirebaseFirestore.getInstance()
+                val db = FirebaseFirestore.getInstance(app.getString(R.string.firestore_database_id))
                 SocialViewModel(ConnectlyRepository(db), currentUserId)
             }
         }
@@ -149,7 +149,7 @@ private fun AuthenticatedConnectlyApp(
             factory = viewModelFactory {
                 initializer {
                     val app = checkNotNull(this[APPLICATION_KEY])
-                    val db = FirebaseFirestore.getInstance()
+                    val db = FirebaseFirestore.getInstance(app.getString(R.string.firestore_database_id))
                     AdminViewModel(ConnectlyRepository(db), currentUserId)
                 }
             }

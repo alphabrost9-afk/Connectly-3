@@ -360,7 +360,17 @@ service cloud.firestore {
                          (isAdmin() &&
                           existing().status == 'pending' &&
                           incoming().status in ['accepted', 'rejected'] &&
-                          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']))
+                          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])) ||
+                         // Sender can re-send a previously rejected request
+                         (existing().fromUid == request.auth.uid &&
+                          existing().status == 'rejected' &&
+                          incoming().status == 'pending' &&
+                          isSenderNotBlocked() &&
+                          incoming().diff(existing()).affectedKeys().hasOnly([
+                            'status', 'updatedAt',
+                            'fromName', 'fromUsername', 'fromAvatarData', 'fromAvatarUrl',
+                            'toName', 'toUsername', 'toAvatarData', 'toAvatarUrl'
+                          ]))
                        );
 
       allow delete: if isSignedIn() &&
